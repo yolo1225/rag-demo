@@ -1,8 +1,8 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
-  timeout: 5000,
+  baseURL: 'http://localhost:8081/api', // ✅ 已带 /api
+  timeout: 300000, // 5分钟超时，适用于大文件上传
   headers: {
     'Content-Type': 'application/json'
   },
@@ -16,7 +16,6 @@ api.interceptors.request.use(
     if (tokenStr) {
       try {
         const token = JSON.parse(tokenStr)
-        // 根据后端期望的格式设置认证头
         config.headers['Authorization'] = `Bearer ${token.id}`
       } catch (e) {
         console.error('Token解析失败', e)
@@ -24,26 +23,20 @@ api.interceptors.request.use(
     }
     return config
   },
-  error => {
-    return Promise.reject(error)
-  }
+  error => Promise.reject(error)
 )
 
-// 响应拦截器
+// 响应拦截器：直接返回 data
 api.interceptors.response.use(
-  response => {
-    return response.data
-  },
+  response => ({ data: response.data, status: response.status }), // ← 包成对象
   error => {
-    if (error.response) {
-      // 服务器返回了错误状态码
-      const { data } = error.response
-      return Promise.reject(data.error || '服务器错误')
-    } else {
-      // 请求被取消或网络错误
-      return Promise.reject('网络错误，请稍后重试')
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      return Promise.reject(error)
     }
+    if (error.response) {
+      return Promise.reject(error.response.data?.error || '服务器错误')
+    }
+    return Promise.reject('网络错误，请稍后重试')
   }
 )
-
 export default api

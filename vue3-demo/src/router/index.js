@@ -1,33 +1,59 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '../views/Login.vue'
+import Login from '@/views/Login.vue'
+import Register from '@/views/Register.vue'
+import Chat from '@/views/chat.vue'
+import KbList from '@/views/KbList.vue'
+import Upload from '@/views/Upload.vue'
+import UserList from '@/views/User.vue'
+import FileSegments from '@/views/FileSegments.vue'
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: Register
+  },
+  {
+    path: '/chat',
+    name: 'Chat',
+    component: Chat
+  },
+  {
+    path: '/kb',
+    name: 'KbList',
+    component: KbList
+  },
+  {
+    path: '/kb/:kbId/files',
+    name: 'KbFiles',
+    component: Upload,
+    props: true
+  },
+  {
+    path: '/kb/:kbId/files/:fileId/segments',
+    name: 'FileSegments',
+    component: FileSegments,
+    props: true
+  },
+  {
+    path: '/user',
+    name: 'UserList',
+    component: UserList
+  },
+  {
+    path: '/',
+    redirect: '/login'
+  }
+]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: [
-    { path: '/login', component: Login, meta: { title: '登录' } },
-    { path: '/', redirect: '/upload' },
-    {
-      path: '/upload',
-      component: () => import('../views/Upload.vue'),
-      meta: { title: '文档上传', needLogin: true }
-    },
-    {
-      path: '/user',
-      component: () => import('../views/User.vue'),
-      meta: { title: '用户管理', needLogin: true, role: ['super'] }
-    }
-  ]
-})
-
-// 极简守卫
-router.beforeEach((to, from, next) => {
-  const token = localStorage.token
-  if (to.meta.needLogin && !token) return next('/login')
-  if (to.meta.role) {
-    const user = JSON.parse(token || '{}')
-    if (!to.meta.role.includes(user.role)) return next('/upload')
-  }
-  next()
+  routes
 })
 
 export default router
