@@ -1,8 +1,0 @@
-com\hengshi\demo\model\UploadTask.class
-com\hengshi\demo\exception\GlobalExceptionHandler.class
-com\hengshi\demo\model\User.class
-com\hengshi\demo\DemoApplication.class
-com\hengshi\demo\controller\UploadController.class
-com\hengshi\demo\controller\AuthController.class
-com\hengshi\demo\controller\UserController.class
-com\hengshi\demo\config\CorsConfig.class
