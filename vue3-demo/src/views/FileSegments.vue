@@ -334,7 +334,10 @@ const switchView = (mode) => {
   if (viewMode.value === mode) return
   viewMode.value = mode
   currentPage.value = 1
+<<<<<<< HEAD
   // 切换视图时需要重新加载数据，因为不同视图需要不同的数据
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   loadSegments()
 }
 
@@ -342,6 +345,7 @@ const switchView = (mode) => {
 const loadSegments = async () => {
   loading.value = true
   try {
+<<<<<<< HEAD
     // 如果当前在子块视图，不需要重新加载数据
     if (showChildrenView.value && currentParent.value) {
       loading.value = false
@@ -357,6 +361,16 @@ const loadSegments = async () => {
     }
     const response = await api.get(
       `/kb/${kbId}/files/${fileId}/segments`,
+=======
+    // 根据视图模式决定是否添加类型过滤
+    let chunkTypeParam = ''
+    if (viewMode.value === 'parent') {
+      chunkTypeParam = 'parent'
+    }
+    
+    const response = await api.get(
+      `/knowledge-base/${kbId}/files/${fileId}/segments`,
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       {
         params: {
           page: currentPage.value - 1,
@@ -367,17 +381,26 @@ const loadSegments = async () => {
       }
     )
     
+<<<<<<< HEAD
     if (response.data.code === 1) {
       const segmentsData = response.data.data.data
       
       // 从文件信息中获取分块策略
       const chunkingMethod = response.data.data.file?.chunkingMethod
+=======
+    if (response.data.success) {
+      const allSegments = response.data.data
+      
+      // 从文件信息中获取分块策略
+      const chunkingMethod = response.data.file?.chunkingMethod
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       const isParentChild = chunkingMethod === 'PARENT_CHILD'
       supportsParentChildMode.value = isParentChild
       
       // 如果不是父子模式，强制切换到列表视图
       if (!isParentChild && viewMode.value === 'parent') {
         viewMode.value = 'list'
+<<<<<<< HEAD
       }
       
       segments.value = segmentsData
@@ -394,6 +417,16 @@ const loadSegments = async () => {
       }
     } else {
       ElMessage.error(response.data.msg || '获取分段数据失败')
+=======
+        loadSegments() // 重新加载以获取所有分块
+        return
+      }
+      
+      segments.value = allSegments
+      totalSegments.value = response.data.total
+    } else {
+      ElMessage.error(response.data.message || '获取分段数据失败')
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     }
   } catch (error) {
     console.error('加载分段数据失败:', error)
@@ -432,6 +465,7 @@ const viewSegmentDetail = (segment) => {
 const deleteSegment = async (segmentId) => {
   try {
     const response = await api.delete(
+<<<<<<< HEAD
       `/kb/${kbId}/files/${fileId}/segments/${segmentId}`
     )
     
@@ -440,6 +474,16 @@ const deleteSegment = async (segmentId) => {
       loadSegments() // 重新加载数据
     } else {
       ElMessage.error(response.data.msg || '删除分段失败')
+=======
+      `/knowledge-base/${kbId}/files/${fileId}/segments/${segmentId}`
+    )
+    
+    if (response.data.success) {
+      ElMessage.success('分段删除成功')
+      loadSegments() // 重新加载数据
+    } else {
+      ElMessage.error(response.data.message || '删除分段失败')
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     }
   } catch (error) {
     console.error('删除分段失败:', error)
@@ -449,8 +493,14 @@ const deleteSegment = async (segmentId) => {
 
 // 计算属性：过滤后的分段
 const filteredSegments = computed(() => {
+<<<<<<< HEAD
   // 当前在后端已经根据viewMode过滤了数据，这里主要是处理子块视图
   if (viewMode.value === 'children' && currentParent.value) {
+=======
+  if (viewMode.value === 'parent') {
+    return segments.value.filter(segment => segment.chunkType === 'parent')
+  } else if (viewMode.value === 'children' && currentParent.value) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     // 优先使用父块对象中携带的子块数据
     if (currentParent.value.children && currentParent.value.children.length > 0) {
       // 确保子块也有parent引用（为了UI显示）
@@ -460,8 +510,12 @@ const filteredSegments = computed(() => {
       }))
     }
     
+<<<<<<< HEAD
     // 从当前分段数据中过滤出当前父块的子块
     const childSegments = segments.value.filter(segment => {
+=======
+    return segments.value.filter(segment => {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       // 检查是否为子块且父块ID匹配
       if (segment.chunkType === 'child') {
         // 优先使用parent字段中的id，其次使用parentId字段
@@ -470,6 +524,7 @@ const filteredSegments = computed(() => {
       }
       return false;
     })
+<<<<<<< HEAD
     
     // 为子块添加父块引用
     return childSegments.map(child => ({
@@ -479,6 +534,9 @@ const filteredSegments = computed(() => {
   }
   
   // 父块视图和全部列表视图，直接使用后端分页数据
+=======
+  }
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   return segments.value
 })
 
@@ -502,6 +560,7 @@ const handleChildClick = (child) => {
 }
 
 // 查看父块的子块 - 切换到子块视图
+<<<<<<< HEAD
 const viewParentChildren = async (parentSegment) => {
   try {
     // 保存当前父块
@@ -563,6 +622,12 @@ const viewParentChildren = async (parentSegment) => {
     console.error('切换到子块视图失败:', error)
     ElMessage.error('切换到子块视图失败: ' + error.message)
   }
+=======
+const viewParentChildren = (parentSegment) => {
+  currentParent.value = parentSegment
+  viewMode.value = 'children'
+  showChildrenView.value = true
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 // 返回父块列表
@@ -600,6 +665,7 @@ const getSegmentCardClass = (segment) => {
 
 // 获取子块数量
 const getChildCount = (parentId) => {
+<<<<<<< HEAD
   // 首先检查父块对象本身是否有childCount字段
   const parentSegment = segments.value.find(segment => segment.id === parentId)
   if (parentSegment && parentSegment.childCount !== undefined) {
@@ -607,6 +673,8 @@ const getChildCount = (parentId) => {
   }
   
   // 如果没有，则从所有分段中计算
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   return segments.value.filter(segment => {
     if (segment.chunkType === 'child') {
       // 优先使用parent字段中的id，其次使用parentId字段

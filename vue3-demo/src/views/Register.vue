@@ -19,7 +19,11 @@
         <el-form :model="form" size="large" @submit.prevent="register" class="register-form">
           <el-form-item>
             <el-input
+<<<<<<< HEAD
               v-model="form.username"
+=======
+              v-model="form.name"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
               prefix-icon="User"
               placeholder="请输入用户名"
               clearable
@@ -28,7 +32,11 @@
           </el-form-item>
           <el-form-item>
             <el-input
+<<<<<<< HEAD
               v-model="form.password"
+=======
+              v-model="form.pwd"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
               prefix-icon="Lock"
               type="password"
               placeholder="请输入密码"
@@ -79,18 +87,31 @@ import api from '../utils/api.js'
 const router = useRouter()
 const loading = ref(false)
 const form = reactive({ 
+<<<<<<< HEAD
   username: '', 
   password: '', 
+=======
+  name: '', 
+  pwd: '', 
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   confirmPwd: '' 
 })
 
 async function register() {
+<<<<<<< HEAD
   if (!form.username || !form.password || !form.confirmPwd) {
+=======
+  if (!form.name || !form.pwd || !form.confirmPwd) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ElMessage.warning('请填写完整信息')
     return
   }
   
+<<<<<<< HEAD
   if (form.password !== form.confirmPwd) {
+=======
+  if (form.pwd !== form.confirmPwd) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ElMessage.warning('两次输入的密码不一致')
     return
   }
@@ -98,8 +119,13 @@ async function register() {
   loading.value = true
   try {
     const res = await api.post('/register', {
+<<<<<<< HEAD
       username: form.username,
       password: form.password
+=======
+      name: form.name,
+      pwd: form.pwd
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     })
     
     ElMessage.success('注册成功！正在跳转登录页面...')

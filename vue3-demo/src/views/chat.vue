@@ -45,6 +45,7 @@
         </el-tooltip>
         <span class="kb-label">{{ selectedKbLabel }}</span>
       </div>
+<<<<<<< HEAD
       <div class="transform-query-toggle" @click="toggleQueryTransformation">
         <el-tooltip 
           :content="enableQueryTransformation ? '点击禁用查询转换' : '点击启用查询转换'" 
@@ -52,6 +53,15 @@
         >
           <el-icon :class="['transform-icon', { 'enabled': enableQueryTransformation }]">
             <Refresh />
+=======
+      <div class="expand-query-toggle" @click="toggleQueryExpansion">
+        <el-tooltip 
+          :content="enableQueryExpansion ? '点击禁用查询扩展' : '点击启用查询扩展'" 
+          placement="top"
+        >
+          <el-icon :class="['expand-icon', { 'enabled': enableQueryExpansion }]">
+            <Expand />
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
           </el-icon>
         </el-tooltip>
       </div>
@@ -129,7 +139,11 @@ import axios from 'axios'
 import MarkdownIt from 'markdown-it'
 import mdHjs from 'markdown-it-highlightjs'
 import 'highlight.js/styles/github.css'
+<<<<<<< HEAD
 import { CopyDocument, Search, Expand, Folder, Refresh } from '@element-plus/icons-vue'
+=======
+import { CopyDocument, Search, Expand, Folder } from '@element-plus/icons-vue'
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 import { ElMessage, ElTooltip } from 'element-plus'
 import userPng from '@/assets/avatar/user.png'
 import botPng from '@/assets/avatar/bot.png'
@@ -145,7 +159,10 @@ const botAvatar = botPng
   const streamingMessage = ref('')
   const isStreaming = ref(false)
   const abortController = ref(null)
+<<<<<<< HEAD
   const streamingTimer = ref(null)
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   const streamingHtml = computed(() => md.render(streamingMessage.value))
   const lastContexts = ref([])
   const ctxDrawerVisible = ref(false)
@@ -168,12 +185,21 @@ const selectedKbLabel = computed(() => {
   return kb ? kb.name : '选择知识库'
 })
 
+<<<<<<< HEAD
 // 查询转换相关
 const enableQueryTransformation = ref(false)
 
 // 切换查询转换状态
 function toggleQueryTransformation() {
   enableQueryTransformation.value = !enableQueryTransformation.value
+=======
+// 查询扩展相关
+const enableQueryExpansion = ref(true)
+
+// 切换查询扩展状态
+function toggleQueryExpansion() {
+  enableQueryExpansion.value = !enableQueryExpansion.value
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 // 打开知识库选择器
@@ -204,8 +230,12 @@ function copyUserMessage(text) {
 async function fetchKnowledgeBases() {
   try {
     const res = await api.get('/kb')
+<<<<<<< HEAD
     // 正确处理后端返回的数据格式
     knowledgeBases.value = Array.isArray(res.data.data) ? res.data.data : []
+=======
+    knowledgeBases.value = Array.isArray(res) ? res : (res?.data ?? [])
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   } catch (error) {
     console.error('获取知识库列表出错:', error)
     ElMessage.error('获取知识库列表出错')
@@ -297,6 +327,7 @@ function addRichCopyButtons() {
 function stopStreaming() {
   if (abortController.value) {
     abortController.value.abort()
+<<<<<<< HEAD
   }
   if (streamingTimer.value) {
     clearInterval(streamingTimer.value)
@@ -310,6 +341,12 @@ function stopStreaming() {
   isStreaming.value = false
   streamingMessage.value = ''
   ElMessage.info('AI 回复已停止')
+=======
+    isStreaming.value = false
+    streamingMessage.value = ''
+    ElMessage.info('AI 回复已停止')
+  }
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 /* 发送 */
@@ -325,17 +362,26 @@ function stopStreaming() {
     abortController.value = new AbortController()
 
     try {
+<<<<<<< HEAD
       // 构建请求参数，包含知识库ID和查询转换选项
       const requestData = {
         question: text,
         format: 'deepseek_style',
         enableQueryTransformation: enableQueryTransformation.value
+=======
+      // 构建请求参数，包含知识库ID和查询扩展选项
+      const requestData = {
+        question: text,
+        format: 'deepseek_style',
+        enableQueryExpansion: enableQueryExpansion.value
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       }
       
       // 如果选择了知识库，添加到请求参数
       if (selectedKnowledgeBase.value) {
         requestData.knowledgeBaseId = selectedKnowledgeBase.value
       }
+<<<<<<< HEAD
       const chatPromise = api.post('/chat', requestData, {
         signal: abortController.value.signal
       })
@@ -353,6 +399,38 @@ function stopStreaming() {
           streamingTimer.value = null
           const html = md.render(mdSource)
           messages.value.push({ text: mdSource, html, isBot: true, contexts: contexts, showCtx: false })
+=======
+      let ctxPromise = null
+      if (selectedKnowledgeBase.value) {
+        ctxPromise = api.get(`/knowledge-base/${selectedKnowledgeBase.value}/search/rag`, {
+          params: {
+            query: text,
+            limit: 6,
+            threshold: 0.5,
+            topK: false,
+            useQueryTransform: true
+          }
+        }).then(res => res.data?.contexts || []).catch(() => [])
+      }
+      const chatPromise = api.post('/chat', requestData, {
+        signal: abortController.value.signal
+      })
+      const [chatRes, contexts] = await Promise.all([
+        chatPromise,
+        ctxPromise || Promise.resolve([])
+      ])
+      lastContexts.value = contexts
+      const data = chatRes.data
+      const mdSource = data.answer.content
+      let i = 0
+      const timer = setInterval(() => {
+        streamingMessage.value = mdSource.slice(0, ++i)
+        scrollBottom()
+        if (i >= mdSource.length) {
+          clearInterval(timer)
+          const html = md.render(mdSource)
+          messages.value.push({ text: mdSource, html, isBot: true, contexts: lastContexts.value, showCtx: false })
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
           streamingMessage.value = ''
           isStreaming.value = false
           scrollBottom()
@@ -514,9 +592,13 @@ onMounted(() => {
   max-width: 120px;
 }
 
+<<<<<<< HEAD
 
 
 .transform-query-toggle {
+=======
+.expand-query-toggle {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   display: flex;
   align-items: center;
   justify-content: center;
@@ -530,17 +612,26 @@ onMounted(() => {
   border: 1px solid #e2e8f0;
 }
 
+<<<<<<< HEAD
 .transform-query-toggle:hover {
+=======
+.expand-query-toggle:hover {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   background-color: #edf2f7;
   transform: scale(1.05);
 }
 
+<<<<<<< HEAD
 .transform-icon {
+=======
+.expand-icon {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   font-size: 20px;
   color: #8a8a8a;
   transition: all 0.3s ease;
 }
 
+<<<<<<< HEAD
 .transform-icon.enabled {
   color: #667eea;
   transform: rotate(180deg);
@@ -551,6 +642,18 @@ onMounted(() => {
 }
 
 .transform-query-toggle:hover .transform-icon.enabled {
+=======
+.expand-icon.enabled {
+  color: #667eea;
+  transform: rotate(90deg);
+}
+
+.expand-query-toggle:hover .expand-icon {
+  color: #5a5a5a;
+}
+
+.expand-query-toggle:hover .expand-icon.enabled {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   color: #1a73e8;
 }
 

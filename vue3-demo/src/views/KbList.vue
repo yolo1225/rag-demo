@@ -12,7 +12,11 @@
         <el-col :span="8">
           <el-input
             v-model="searchText"
+<<<<<<< HEAD
             placeholder="搜索知识库名称"
+=======
+            placeholder="搜索知识库名称或描述"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
             clearable
             @input="filterKnowledgeBases"
             size="small"
@@ -40,6 +44,10 @@
       </el-row>
 
       <el-table :data="filteredKbs" size="small" stripe empty-text="暂无数据">
+<<<<<<< HEAD
+=======
+        <el-table-column prop="id" label="ID" width="80" />
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
         <el-table-column prop="name" label="名称" />
         <el-table-column prop="description" label="描述" />   <!-- ✅ 正确字段 -->
         <el-table-column label="创建者" width="140">
@@ -103,6 +111,7 @@ const dateRange = ref([])
 // 加载知识库列表
 const loadKnowledgeBases = async () => {
   try {
+<<<<<<< HEAD
     console.log('开始加载知识库列表...')
     
     // 构建查询参数
@@ -169,6 +178,13 @@ const loadKnowledgeBases = async () => {
   } catch (e) {
     console.error('加载知识库列表异常:', e)
     ElMessage.error('加载知识库列表失败：' + (e.message || e))
+=======
+    const res = await api.get('/kb')
+    kbs.value = Array.isArray(res) ? res : (res?.data ?? [])
+    filterKnowledgeBases() // 初始化筛选
+  } catch (e) {
+    ElMessage.error('加载知识库列表失败：' + e)
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     kbs.value = []
     filteredKbs.value = []
   }
@@ -176,8 +192,35 @@ const loadKnowledgeBases = async () => {
 
 // 知识库筛选函数
 const filterKnowledgeBases = () => {
+<<<<<<< HEAD
   // 直接调用loadKnowledgeBases，由后端处理筛选
   loadKnowledgeBases()
+=======
+  let filtered = kbs.value
+
+  // 按搜索文本筛选
+  if (searchText.value) {
+    const search = searchText.value.toLowerCase()
+    filtered = filtered.filter(kb => 
+      (kb.name || '').toLowerCase().includes(search) || 
+      (kb.description || '').toLowerCase().includes(search)
+    )
+  }
+
+  // 按日期范围筛选
+  if (dateRange.value && dateRange.value.length === 2) {
+    const [startDate, endDate] = dateRange.value
+    const start = new Date(startDate).getTime()
+    const end = new Date(endDate).getTime()
+    
+    filtered = filtered.filter(kb => {
+      const kbDate = new Date(kb.createdAt).getTime()
+      return kbDate >= start && kbDate <= end
+    })
+  }
+
+  filteredKbs.value = filtered
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 // 重置知识库筛选条件

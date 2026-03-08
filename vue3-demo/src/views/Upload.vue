@@ -269,6 +269,10 @@ const kbId = ref(route.params.kbId)
 const kbName = ref(route.query.kbName || '未知库')
 
 const tasks  = ref([])
+<<<<<<< HEAD
+=======
+const filteredTasks = ref([])
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 const loading = ref(false)
 const searchText = ref('')
 const statusFilter = ref('')
@@ -276,6 +280,7 @@ const dateRange = ref([])
 const socketConnected = ref(false)
 const socket = ref(null)
 
+<<<<<<< HEAD
 // 计算属性：根据筛选条件过滤文件列表
 const filteredTasks = computed(() => {
   let result = [...tasks.value]
@@ -306,6 +311,8 @@ const filteredTasks = computed(() => {
   return result
 })
 
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 // 预览相关
 const previewVisible = ref(false)
 const previewType = ref('other') // 'text' or 'other'
@@ -325,10 +332,13 @@ const selectedStrategy = computed(() => {
   return chunkingMethods.value.find(method => method.value === selectedChunkingMethod.value)
 })
 
+<<<<<<< HEAD
 // 轮询相关
 const pollingIntervals = ref({})
 const pollingEnabled = ref(false)
 
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 // 监听策略变化
 watch(selectedChunkingMethod, (newVal, oldVal) => {
   if (newVal !== oldVal && oldVal) {
@@ -362,9 +372,15 @@ const goBack = () => {
 
 /* WebSocket连接管理 */
 const connectWebSocket = () => {
+<<<<<<< HEAD
   // 使用环境变量或默认值
   const wsUrl = import.meta.env.VITE_WS_URL || 'http://localhost:9092'
 
+=======
+  // 直接使用固定的WebSocket服务器地址，避免跨域问题
+  const wsUrl = 'http://localhost:9092'  // Socket.IO服务器地址
+  
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   socket.value = io(wsUrl, {
     transports: ['websocket', 'polling'],  // 添加polling作为备选
     query: { kbId: kbId.value }
@@ -416,23 +432,38 @@ const disconnectWebSocket = () => {
 const updateFileStatus = (fileId, status, message) => {
   const fileIndex = tasks.value.findIndex(file => file.id === fileId)
   if (fileIndex !== -1) {
+<<<<<<< HEAD
     // 当收到"处理成功"或"已上传"时，显示为"已上传"，更符合用户理解
     if (status === '处理成功' || status === '已上传') {
       tasks.value[fileIndex].status = '已上传'
       tasks.value[fileIndex].message = '文件处理完成'
       // 处理成功后停止轮询
       stopPolling(fileId)
+=======
+    // 当收到"处理成功"时，直接显示为"已上传"，更符合用户理解
+    if (status === '处理成功') {
+      tasks.value[fileIndex].status = '已上传'
+      tasks.value[fileIndex].message = '文件处理完成'
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     } else {
       tasks.value[fileIndex].status = status
       if (message) {
         tasks.value[fileIndex].message = message
       }
     }
+<<<<<<< HEAD
     // 不需要调用filterFiles()，因为filteredTasks是计算属性，会自动更新
     
     // 如果文件处理成功或已上传，延迟1秒后自动刷新文件列表
     // 确保数据库状态与前端显示一致
     if (status === '处理成功' || status === '已上传') {
+=======
+    filterFiles() // 重新筛选
+    
+    // 如果文件处理成功，延迟1秒后自动刷新文件列表
+    // 确保数据库状态与前端显示一致
+    if (status === '处理成功') {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       setTimeout(() => {
         load()
       }, 1000)
@@ -465,6 +496,7 @@ const getStatusType = (status) => {
 const load = async () => {
   loading.value = true
   try {
+<<<<<<< HEAD
     console.log('开始加载文件列表，知识库ID:', kbId.value)
     // 构建查询参数
     const fileQueryParam = {}
@@ -499,6 +531,13 @@ const load = async () => {
   } catch (e) {
     console.error('加载文件异常:', e)
     ElMessage.error('加载文件失败：' + (e.message || e))
+=======
+    // 修改API路径以匹配后端控制器
+    tasks.value = (await api.get(`/knowledge-base/${kbId.value}/files`)).data ?? []
+    filterFiles() // 初始化筛选
+  } catch (e) {
+    ElMessage.error('加载文件失败：' + e)
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     tasks.value = []
     filteredTasks.value = []
   } finally {
@@ -508,8 +547,39 @@ const load = async () => {
 
 // 文件筛选函数
 const filterFiles = () => {
+<<<<<<< HEAD
   // 不需要调用load()，因为filteredTasks是计算属性，会自动更新
   // 这里保留这个函数是为了向后兼容
+=======
+  let filtered = tasks.value
+
+  // 按搜索文本筛选
+  if (searchText.value) {
+    const search = searchText.value.toLowerCase()
+    filtered = filtered.filter(file => 
+      file.name.toLowerCase().includes(search)
+    )
+  }
+
+  // 按状态筛选
+  if (statusFilter.value) {
+    filtered = filtered.filter(file => file.status === statusFilter.value)
+  }
+
+  // 按日期范围筛选
+  if (dateRange.value && dateRange.value.length === 2) {
+    const [startDate, endDate] = dateRange.value
+    const start = new Date(startDate).getTime()
+    const end = new Date(endDate).getTime()
+    
+    filtered = filtered.filter(file => {
+      const fileDate = new Date(file.time).getTime()
+      return fileDate >= start && fileDate <= end
+    })
+  }
+
+  filteredTasks.value = filtered
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 // 重置筛选条件
@@ -517,7 +587,11 @@ const resetFilters = () => {
   searchText.value = ''
   statusFilter.value = ''
   dateRange.value = []
+<<<<<<< HEAD
   // 不需要调用filterFiles()，因为filteredTasks是计算属性，会自动更新
+=======
+  filterFiles()
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 }
 
 /* 上传 */
@@ -544,7 +618,11 @@ const handleUpload = async ({ file }) => {
   }
   
   tasks.value.unshift(tempFile)
+<<<<<<< HEAD
   // 不需要调用filterFiles()，因为filteredTasks是计算属性，会自动更新
+=======
+  filterFiles()
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   
   const formData = new FormData()
   formData.append('file', file)
@@ -552,13 +630,19 @@ const handleUpload = async ({ file }) => {
   formData.append('chunkingMethod', selectedChunkingMethod.value) // 传递选中的分块策略
 
   try {
+<<<<<<< HEAD
     console.log('开始上传文件:', file.name)
     // 修改API路径以匹配后端控制器，为上传请求设置单独的超时时间（10分钟）
     const response = await api.post(`/kb/${kbId.value}/files`, formData, {
+=======
+    // 修改API路径以匹配后端控制器，为上传请求设置单独的超时时间（10分钟）
+    const response = await api.post(`/knowledge-base/${kbId.value}/files`, formData, {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: 600000 // 10分钟超时，专门针对大文件上传
     })
     
+<<<<<<< HEAD
     console.log('文件上传响应:', response)
     
     // 上传成功，获取真实的文件ID
@@ -587,6 +671,25 @@ const handleUpload = async ({ file }) => {
   } catch (e) {
     // 上传失败，更新状态为"处理失败"
     console.error('文件上传异常:', e)
+=======
+    // 上传成功，获取真实的文件ID
+    const savedFile = response.data
+    const realFileId = savedFile.id
+    
+    // 更新临时文件为真实文件ID，状态为"处理中"
+    // 这样在WebSocket事件到达时，可以找到对应的文件
+    const tempFileIndex = tasks.value.findIndex(file => file.id === tempFileId)
+    if (tempFileIndex !== -1) {
+      tasks.value[tempFileIndex].id = realFileId
+      tasks.value[tempFileIndex].status = '处理中'
+      tasks.value[tempFileIndex].message = '文件上传完成，正在处理中...'
+    }
+    
+    ElMessage.success('文件上传成功，正在处理中...')
+    
+  } catch (e) {
+    // 上传失败，更新状态为"处理失败"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     updateFileStatus(tempFileId, '处理失败', `上传失败：${e.message}`)
     ElMessage.error('上传失败：' + e)
   }
@@ -609,6 +712,7 @@ const rename = async ({ id, name }) => {
     inputErrorMessage: '不能为空'
   })
   try {
+<<<<<<< HEAD
     console.log('开始重命名文件:', id, '新名称:', value)
     // 修改API路径以匹配后端控制器
     const response = await api.put(`/kb/files/${id}/rename`, { newName: value })
@@ -622,6 +726,13 @@ const rename = async ({ id, name }) => {
     }
   } catch (e) {
     console.error('重命名文件异常:', e)
+=======
+    // 修改API路径以匹配后端控制器
+    await api.put(`/knowledge-base/${kbId.value}/files/${id}`, { name: value })
+    ElMessage.success('已重命名')
+    load()
+  } catch (e) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ElMessage.error('重命名失败：' + e)
   }
 }
@@ -629,6 +740,7 @@ const rename = async ({ id, name }) => {
 /* 删除 */
 const remove = async id => {
   try {
+<<<<<<< HEAD
     console.log('开始删除文件:', id)
     // 修改API路径以匹配后端控制器
     const response = await api.delete(`/kb/files/${id}`)
@@ -642,6 +754,13 @@ const remove = async id => {
     }
   } catch (e) {
     console.error('删除文件异常:', e)
+=======
+    // 修改API路径以匹配后端控制器
+    await api.delete(`/knowledge-base/${kbId.value}/files/${id}`)
+    ElMessage.success('已删除')
+    load()
+  } catch (e) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ElMessage.error('删除失败：' + e)
   }
 }
@@ -649,7 +768,11 @@ const remove = async id => {
 /* 预览文件 */
 const handlePreview = async (file) => {
   currentPreviewFile.value = file
+<<<<<<< HEAD
   const textUrl = `/kb/preview/text/${kbId.value}/${file.id}`
+=======
+  const textUrl = `/preview/text/${kbId.value}/${file.id}`
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
   
   const fileName = (file.name || '').toLowerCase()
   const isPureText = fileName.endsWith('.txt') || 
@@ -678,10 +801,14 @@ const handlePreview = async (file) => {
     try {
       const response = await api.get(textUrl, { 
         responseType: 'text',
+<<<<<<< HEAD
         transformResponse: [data => data],
         headers: {
             'Accept-Charset': 'utf-8'
         }
+=======
+        transformResponse: [data => data]
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       })
       
       const text = response.data || ''
@@ -698,7 +825,11 @@ const handlePreview = async (file) => {
     previewLoading.value = true
     previewUrl.value = ''
     try {
+<<<<<<< HEAD
       const res = await api.get(`/kb/preview/${kbId.value}/${file.id}`, { responseType: 'blob' })
+=======
+      const res = await api.get(`/preview/${kbId.value}/${file.id}`, { responseType: 'blob' })
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
       const blob = res.data
       if (previewObjectUrl.value) {
         URL.revokeObjectURL(previewObjectUrl.value)
@@ -725,6 +856,7 @@ watch(previewVisible, (v) => {
 // 加载分块策略列表
 const loadChunkingMethods = async () => {
   try {
+<<<<<<< HEAD
     const response = await api.get('/kb/chunking-methods')
     if (response.data && response.data.code === 1) {
       chunkingMethods.value = response.data.data || []
@@ -741,6 +873,33 @@ const loadChunkingMethods = async () => {
       { value: 'RECURSIVE', label: '递归字符分块', description: '按字符长度递归分割文本' },
       { value: 'PARENT_CHILD', label: '父子模式分块', description: '保留父节点上下文的分块方式' },
       { value: 'AI', label: 'AI分块', description: '基于AI的语义分块' }
+=======
+    const response = await api.get('/chunking/strategies')
+    chunkingMethods.value = response.data.map(strategy => ({
+      value: strategy.code,
+      label: strategy.description,
+      description: strategy.strategyDescription || getDefaultDescription(strategy.code)
+    }))
+  } catch (e) {
+    console.error('加载分块策略失败:', e)
+    // 如果加载失败，使用默认的分块策略
+    chunkingMethods.value = [
+      {
+        value: 'RECURSIVE',
+        label: '递归字符分块',
+        description: '基于字符长度递归分割，适合通用文本'
+      },
+      {
+        value: 'PARENT_CHILD',
+        label: '父子模式分块',
+        description: '子块精确检索，父块提供上下文，适合长文档'
+      },
+      {
+        value: 'AI',
+        label: 'AI智能分块',
+        description: '基于语义理解智能分割，适合专业文档'
+      }
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ]
   }
 }
@@ -761,7 +920,10 @@ onMounted(() => {
   // 完全移除初始加载，只在用户选择知识库后才加载文件列表
   connectWebSocket()
   load()
+<<<<<<< HEAD
   
+=======
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 })
 
 // 监听kbId的变化，当用户选择新的知识库时重新加载文件列表
@@ -778,6 +940,7 @@ watch(() => route.params.kbId, (newKbId) => {
   }
 })
 
+<<<<<<< HEAD
 // 启动轮询
 const startPolling = (fileId) => {
   // 停止之前的轮询
@@ -818,6 +981,10 @@ const stopAllPolling = () => {
 onUnmounted(() => {
   disconnectWebSocket()
   stopAllPolling()
+=======
+onUnmounted(() => {
+  disconnectWebSocket()
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
 })
 </script>
 

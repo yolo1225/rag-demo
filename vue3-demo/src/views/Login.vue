@@ -23,7 +23,11 @@
         <el-form :model="form" size="large" @submit.prevent="login" class="login-form">
           <el-form-item>
             <el-input
+<<<<<<< HEAD
               v-model="form.username"
+=======
+              v-model="form.name"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
               prefix-icon="User"
               placeholder="请输入账号"
               clearable
@@ -32,7 +36,11 @@
           </el-form-item>
           <el-form-item>
             <el-input
+<<<<<<< HEAD
               v-model="form.password"
+=======
+              v-model="form.pwd"
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
               prefix-icon="Lock"
               type="password"
               placeholder="请输入密码"
@@ -73,20 +81,34 @@ import api from '../utils/api.js'
 
 const router = useRouter()
 const loading = ref(false)
+<<<<<<< HEAD
 const form = reactive({ username: '', password: '' })
 
 async function login() {
   if (!form.username || !form.password) {
+=======
+const form = reactive({ name: '', pwd: '' })
+
+async function login() {
+  if (!form.name || !form.pwd) {
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     ElMessage.warning('请输入账号和密码')
     return
   }
   loading.value = true
   try {
+<<<<<<< HEAD
     const res = await api.post('/login', form)  
     const userInfo = res.data.data
     localStorage.setItem('token', JSON.stringify(userInfo))
     loginEvent.value += 1                           // 保留事件通知
     ElMessage.success(`欢迎 ${userInfo.username} 登录成功`)
+=======
+    const res = await api.post('/login', form)
+    localStorage.token = JSON.stringify(res.data)   // 保留存值
+    loginEvent.value += 1                           // 保留事件通知
+    ElMessage.success(`欢迎 ${res.data.name} 登录成功`)
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
     router.push('/kb')   
     window.location.href = '/kb'                           // 路由跳转（强制刷新）
   } catch (e) {

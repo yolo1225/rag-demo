@@ -37,9 +37,15 @@
             <el-dropdown trigger="click">
               <span class="user-avatar">
                 <el-avatar size="small" :src="userAvatar">
+<<<<<<< HEAD
                   {{ user?.username?.charAt(0) || '游' }}
                 </el-avatar>
                 <span class="user-name">{{ user?.username || '游客' }}</span>
+=======
+                  {{ user?.name?.charAt(0) || '游' }}
+                </el-avatar>
+                <span class="user-name">{{ user?.name || '游客' }}</span>
+>>>>>>> 142db46f85b9d605d94fbb14a3b4696f43b816b2
               </span>
               <template #dropdown>
                 <el-dropdown-menu>
