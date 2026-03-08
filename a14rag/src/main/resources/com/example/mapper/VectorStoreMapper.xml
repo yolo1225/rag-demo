@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.VectorStoreMapper">
+    <insert id="insertVector">
+        insert into vector_store (id, chunk_id, embedding, created_at,updated_at)
+        values (#{id}, #{chunkId}, CAST(#{embedding} AS vector), #{createdAt},#{updatedAt})
+    </insert>
+
+    <select id="getVectorsByChunkId" resultType="com.example.entity.VectorStore">
+        select * from vector_store where chunk_id = #{chunkId}
+    </select>
+
+    <delete id="deleteVectorsByChunkId">
+        delete from vector_store where chunk_id = #{chunkId}
+    </delete>
+
+<!--    <resultMap id="vectorResultMap" type="com.example.entity.VectorStore">-->
+<!--        <id property="id" column="id"/>-->
+<!--        <result property="embedding" column="embedding"-->
+<!--                typeHandler="com.example.handler.VectorTypeHandler"/>-->
+<!--    </resultMap>-->
+    <!-- 批量插入向量 -->
+    <insert id="batchInsertVectors">
+        insert into vector_store (id, chunk_id, embedding, created_at, updated_at)
+        values
+        <foreach collection="list" item="vector" separator=",">
+            (#{vector.id}, #{vector.chunkId}, CAST(#{vector.embedding} AS vector), #{vector.createdAt}, #{vector.updatedAt})
+        </foreach>
+    </insert>
+
+    <select id="getVectorsByChunkIds" resultType="com.example.entity.VectorStore">
+        select * from vector_store where chunk_id in
+        <foreach collection="chunkIds" item="chunkId" open="(" separator="," close=")">
+            #{chunkId}
+        </foreach>
+    </select>
+</mapper>

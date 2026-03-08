@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FileChunkMapper">
+    <insert id="insertChunk">
+        insert into file_chunks (id, file_id, chunk_index, content, metadata, created_at,updated_at)
+        values (#{id}, #{fileId}, #{chunkIndex}, #{content}, CAST(#{metadata} AS json), #{createdAt},#{updatedAt})
+    </insert>
+
+    <select id="getChunksByFileId" resultType="com.example.entity.FileChunk">
+        select * from file_chunks where file_id = #{fileId} order by chunk_index
+    </select>
+
+    <select id="getChunkById" resultType="com.example.entity.FileChunk">
+        select * from file_chunks where id = #{chunkId}
+    </select>
+
+    <delete id="deleteChunksByFileId">
+        delete from file_chunks where file_id = #{fileId}
+    </delete>
+
+    <!-- 批量插入分块 -->
+    <insert id="batchInsertChunks">
+        insert into file_chunks (id, file_id, chunk_index, content, metadata, created_at, updated_at)
+        values
+        <foreach collection="list" item="chunk" separator=",">
+            (#{chunk.id}, #{chunk.fileId}, #{chunk.chunkIndex}, #{chunk.content}, CAST(#{chunk.metadata} AS json), #{chunk.createdAt}, #{chunk.updatedAt})
+        </foreach>
+    </insert>
+
+    <select id="getChunksByKbId" resultType="com.example.entity.FileChunk">
+        select fc.* from file_chunks fc
+        join files f on fc.file_id = f.id
+        where f.kb_id = #{kbId}
+    </select>
+
+    <!-- 新增方法：获取文件分段列表，支持搜索和分块类型过滤 -->
+    <select id="getFileChunks" resultType="com.example.entity.FileChunk" parameterType="map">
+        select * from file_chunks
+        where file_id = #{fileId}
+        <if test="search != null and search != ''">
+            and content like concat('%', #{search}, '%')
+        </if>
+        <if test="chunkType != null and chunkType != ''">
+            and (
+                -- 优先使用chunk_type字段
+                metadata::jsonb->>'chunk_type' = #{chunkType} or
+                -- 如果没有chunk_type字段，使用level字段判断
+                (
+                    #{chunkType} = 'parent' and 
+                    metadata::jsonb->>'level' = '0'
+                ) or
+                (
+                    #{chunkType} = 'child' and 
+                    metadata::jsonb->>'level' != '0' and 
+                    metadata::jsonb->>'level' is not null
+                ) or
+                -- 特殊情况：普通分块（没有父子关系）
+                (
+                    #{chunkType} = 'normal' and 
+                    metadata::jsonb->>'level' is null and
+                    metadata::jsonb->>'parentId' is null
+                )
+            )
+        </if>
+        order by chunk_index
+    </select>
+
+    <delete id="deleteChunkById">
+        delete from file_chunks where id = #{chunkId}
+    </delete>
+
+    <!-- 新增方法：根据ID获取单个分段 -->
+    <select id="getFileChunkById" resultType="com.example.entity.FileChunk">
+        select * from file_chunks where id = #{chunkId}
+    </select>
+
+    <!-- 新增方法：获取子分段数量 -->
+    <select id="getChildChunkCount" resultType="java.lang.Integer" parameterType="map">
+        select count(*) from file_chunks
+        where file_id = #{fileId}
+        and metadata::jsonb->>'parentId' = #{parentId}
+    </select>
+
+    <!-- 新增方法：获取子分段列表 -->
+    <select id="getChildChunks" resultType="com.example.entity.FileChunk">
+        select * from file_chunks
+        where file_id = #{fileId}
+        and metadata::jsonb->>'parentId' = #{parentId}
+        and (
+            metadata::jsonb->>'chunk_type' = 'child' or
+            (NULLIF(metadata::jsonb->>'level', '')::INTEGER IS DISTINCT FROM 0)
+        )
+        order by chunk_index
+    </select>
+    
+    <!-- 新增方法：获取父块列表（仅包含父块） -->
+    <select id="getParentChunks" resultType="com.example.entity.FileChunk" parameterType="string">
+        select * from file_chunks
+        where file_id = #{fileId}
+        and (
+            metadata::jsonb->>'chunk_type' = 'parent' or
+            metadata::jsonb->>'level' = '0'
+        )
+        order by chunk_index
+    </select>
+    
+    <!-- 新增方法：批量获取多个父块的子块数量统计 -->
+    <select id="getChildCountStats" resultType="map" parameterType="map">
+        select 
+            metadata::jsonb->>'parentId' as parent_id,
+            count(*) as child_count
+        from file_chunks
+        where file_id = #{fileId}
+        and metadata::jsonb->>'parentId' is not null
+        and metadata::jsonb->>'parentId' in
+        <foreach collection="parentIds" item="parentId" open="(" separator="," close=")">
+            #{parentId}
+        </foreach>
+        group by metadata::jsonb->>'parentId'
+    </select>
+</mapper>

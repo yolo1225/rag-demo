@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.KnowledgeBaseMapper">
+<!--知识库列表查询-->
+    <select id="getKnowledgeBaseListForUser" resultType="com.example.entity.KnowledgeBase">
+        select kb.*,users.username as creatorName from knowledge_bases kb,users
+        <where>
+            kb.created_by = users.id
+            <if test="user.role != 'SUPER'">
+                and kb.created_by=#{user.id}
+            </if>
+            <if test="kbQueryParam.search != null and kbQueryParam.search !=''">
+                and kb.name like concat('%',#{kbQueryParam.search},'%')
+            </if>
+            <if test="kbQueryParam.startDate != null and kbQueryParam.endDate != null">
+                and kb.created_at between #{kbQueryParam.startDate} and #{kbQueryParam.endDate}
+            </if>
+        </where>
+    </select>
+
+<!--    创建知识库-->
+    <insert id="create" parameterType="com.example.entity.KnowledgeBase">
+
+        insert into knowledge_bases(id,name,description,created_by,created_at,updated_at)
+        values(#{id},#{name},#{description},#{createdBy},#{createdAt},#{updatedAt})
+    </insert>
+
+    <!--    更新知识库-->
+    <update id="update">
+        update knowledge_bases
+        set name=#{name},description=#{description},updated_at=#{updatedAt}
+        where id=#{id}
+    </update>
+</mapper>

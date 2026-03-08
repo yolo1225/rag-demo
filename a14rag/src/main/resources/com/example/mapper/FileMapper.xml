@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FileMapper">
+
+    <!-- 根据知识库ID获取文件列表 -->
+    <select id="getFilesByKbId" resultType="com.example.entity.File">
+        select * from files
+        <where>
+            kb_id = #{kbId}
+            <if test="fileQueryParam.search != null and fileQueryParam.search!=''">
+                and files.file_name like concat('%',#{fileQueryParam.search},'%')
+            </if>
+            <if test="fileQueryParam.status != null and fileQueryParam.status !=''">
+                and files.status = #{fileQueryParam.status}
+            </if>
+            <if test="fileQueryParam.startDate != null and fileQueryParam.endDate != null">
+                and files.created_at between #{fileQueryParam.startDate} and #{fileQueryParam.endDate}
+            </if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <!-- 根据ID获取文件详情 -->
+    <select id="getFileById" resultType="com.example.entity.File">
+        select * from files
+        where id = #{id}
+    </select>
+
+    <!-- 创建文件记录 -->
+    <insert id="createFile">
+        insert into files(
+        id, file_name, kb_id, chunking_method,
+        status, created_at, updated_at, file_path,
+        size, type, chunk_count
+        ) values (
+        #{id}, #{fileName}, #{kbId}, #{chunkingMethod},
+        #{status}, #{createdAt}, #{updatedAt}, #{filePath},
+        #{size}, #{type}, #{chunkCount}
+        )
+    </insert>
+
+    <!-- 更新文件记录 -->
+    <update id="updateFile">
+        update files
+        set
+        file_name = #{fileName},
+        chunking_method = #{chunkingMethod},
+        status = #{status},
+        updated_at = #{updatedAt},
+        file_path = #{filePath},
+        size = #{size},
+        type = #{type},
+        chunk_count = #{chunkCount}
+        where id = #{id}
+    </update>
+
+    <!-- 删除文件记录 -->
+    <delete id="deleteFile">
+        delete from files
+        where id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,11 @@
+# 环境变量文件（包含敏感信息）
+.env
+
+# 其他常见忽略项
+node_modules/
+target/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: A14rag
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/A14rag}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:123456}
+    driver-class-name: org.postgresql.Driver
+
+  servlet:
+    multipart:
+      max-file-size: 1GB
+      max-request-size: 2GB
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+    default-scripting-language: org.apache.ibatis.scripting.xmltags.XMLLanguageDriver
+#    default-type-handlers-package: com.example.handler
+#    type-handlers:
+#      - com.example.handler.VectorTypeHandler
+
+pagehelper:
+  #为true表示page<0会默认查第一页，超过总数量会默认查最后一页
+  reasonable: true
+  helper-dialect: postgresql
+#spring事务管理日志
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+#阿里云OSS
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucketName: java-tlias12
+    region: cn-beijing
+  # 阿里云API配置
+  api:
+    key: sk-244d683cb24640a5b13af49990090d9d
+  # 重排序服务配置
+  rerank:
+    url: https://dashscope.aliyuncs.com/compatible-api/v1/reranks
+    model: qwen3-rerank
+
+server:
+  port: 8081
+
+  #在 application.yml 中添加线程池配置
+  task:
+    execution:
+      pool:
+        core-size: 10
+        max-size: 50
+        queue-capacity: 1000
+        thread-name-prefix: file-processing-
+
+pdf-processing:
+  font-isolation:
+    enabled: true
+    cache-dir: "${java.io.tmpdir}/pdfbox-fonts-${spring.application.name}"
+    ignore-font-errors: true
+    use-builtin-fonts-only: true # 企业安全策略：禁用系统字体
+
+  security:
+    max-file-size: 50MB
+    timeout-seconds: 60
+    sandbox-enabled: true # 启用独立进程处理
